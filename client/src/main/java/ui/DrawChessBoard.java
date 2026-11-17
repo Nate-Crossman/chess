@@ -59,14 +59,14 @@ public class DrawChessBoard {
         UITile[][] board = buildBoard(chessBoard);
         if (isBlack) {
             for (int i = 0; i < 10; i++) {
-                for (int j = 0; j < 10; j++) {
+                for (int j = 9; j >= 0; j--) {
                     System.out.print(board[i][j].displayTile());
                 }
                 System.out.println();
             }
         } else {
             for (int i = 9; i >= 0; i--) {
-                for (int j = 9; j >=0; j--) {
+                for (int j = 0; j < 10; j++) {
                     System.out.print(board[i][j].displayTile());
                 }
                 System.out.println();
@@ -83,7 +83,7 @@ public class DrawChessBoard {
         board[9][9] = new UITile(null);
         //lettered columns
         for (int j = 1; j < 9; j++) {
-            String character = " \u2009" + (char) ('h'- j+1) + "\u2009 ";
+            String character = " \u2009" + (char) ('a' + j-1) + "\u2009 ";
             board[0][j] = new UITile(character);
             board[9][j] = new UITile(character);
         }
@@ -107,15 +107,16 @@ public class DrawChessBoard {
     String getBgColor(int i, int j) {
         if (i % 2 == 0) { //even rows
             if (j % 2 == 0) { //even col
-                return EscapeSequences.SET_BG_COLOR_LIGHT_GREY;
-            } else {
                 return EscapeSequences.SET_BG_COLOR_DARK_GREY;
+            } else {
+                return EscapeSequences.SET_BG_COLOR_LIGHT_GREY;
             }
         } else {
             if (j % 2 == 0) { //even col
-                return EscapeSequences.SET_BG_COLOR_DARK_GREY;
-            } else {
                 return EscapeSequences.SET_BG_COLOR_LIGHT_GREY;
+            } else {
+                return EscapeSequences.SET_BG_COLOR_DARK_GREY;
+
             }
         }
     }

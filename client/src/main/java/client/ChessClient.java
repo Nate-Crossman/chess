@@ -75,6 +75,7 @@ public class ChessClient {
                     ChessBoard board = new ChessBoard();
                     board.resetBoard();
                     drawChessBoard.printChessBoard(board, false);
+                    drawChessBoard.printChessBoard(board, true);
                 }
                 case "quit", "q" -> state.running = false;
                 default -> System.out.println("Command not recognized. Type \"help\" for list of commands.");
