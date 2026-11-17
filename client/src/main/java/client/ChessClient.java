@@ -70,13 +70,7 @@ public class ChessClient {
                 case "create", "c" -> createGame(responseParts, state);
                 case "list", "ls" -> listGames(state);
                 case "play", "p", "join", "j" -> joinGame(responseParts, state);
-                case "observe", "o" -> {
-                    System.out.println("Observe functionality not yet added. Board UI demo displayed instead (:");
-                    ChessBoard board = new ChessBoard();
-                    board.resetBoard();
-                    drawChessBoard.printChessBoard(board, false);
-                    drawChessBoard.printChessBoard(board, true);
-                }
+                case "observe", "o" -> observe(responseParts, state);
                 case "quit", "q" -> state.running = false;
                 default -> System.out.println("Command not recognized. Type \"help\" for list of commands.");
             }
@@ -235,6 +229,11 @@ public class ChessClient {
             int serverID = state.gameIDs.get(gameID);
             serverFacade.joinGame(serverID, color, state.authToken);
             System.out.println(String.format("Play SUCCESS: Joined game as %s", color));
+            // DEMO GAME
+            ChessBoard board = new ChessBoard();
+            board.resetBoard();
+            drawChessBoard.printChessBoard(board, (color.equals("BLACK")));
+            // DEMO GAME
         } catch (NumberFormatException e) {
             System.out.println("Play FAILED: Make sure <gameID> is a number!");
             return;
@@ -250,4 +249,43 @@ public class ChessClient {
         }
     }
 
+    private void observe(String[] responseParts, ClientState state) {
+        if (responseParts.length != 2) {
+            System.out.println("Observe requires 1 argument: <GameID>");
+            return;
+        }
+        if (state.gameIDs.isEmpty()) {
+            System.out.println("Uh oh! No valid games are found!" +
+                    "\n Try running \"list\" to get games from the server.");
+            return;
+        }
+        try {
+            int gameID = Integer.parseInt(responseParts[1]);
+            if (!state.gameIDs.containsKey(gameID)) {
+                System.out.println(String.format("%d is not in the list of games. Run \"list\" to see available games",
+                        gameID));
+                return;
+            }
+            int serverID = state.gameIDs.get(gameID);
+            //game = serverFacade.getGame(serverID, authToken)
+
+            //DEMO GAME FOR OBSERVE
+            ChessBoard board = new ChessBoard();
+            board.resetBoard();
+            drawChessBoard.printChessBoard(board, false);
+            //DEMO GAME FOR OBSERVE
+
+        } catch (NumberFormatException e) {
+            System.out.println("Observe FAILED: Make sure <gameID> is a number!");
+            return;
+        } catch (ServerException e) {
+            String errorMessage = "Play FAILED";
+            switch (e.statusCode) {
+                case 400 -> errorMessage += ": Bad Request";
+                case 401 -> errorMessage += ": Authentication not recognized. Try restarting the application";
+                default -> {}
+            }
+            System.out.println(errorMessage);
+        }
+    }
 }
