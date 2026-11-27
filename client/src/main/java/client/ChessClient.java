@@ -14,6 +14,7 @@ class ClientState {
     String authToken;
     Map<Integer, Integer> gameIDs = new HashMap<>();
     int idCount = 1;
+    boolean inGame = false;
 }
 
 public class ChessClient {
@@ -50,7 +51,9 @@ public class ChessClient {
         Scanner input = new Scanner(System.in);
         ClientState state = new ClientState();
         while (state.running) {
-            if (state.loggedIn) {
+            if (state.inGame) {
+                System.out.print("[IN GAME] >");
+            } else if (state.loggedIn) {
                 System.out.print("[LOGGED IN] > ");
             } else {
                 System.out.print("[LOGGED OUT] > ");
@@ -63,7 +66,17 @@ public class ChessClient {
 
     private void handle(String response, ClientState state) {
         String[] responseParts = response.trim().split("\\s+");
-        if (state.loggedIn) {
+        if (state.inGame) {
+            switch (responseParts[0]) {
+                case "help", "h" -> System.out.print(HELP_LOGGED_IN_MESSAGE); //update in game message
+                case "draw", "d" -> redrawBoard(state);
+                case "leave", "l" -> leaveGame(state);
+                case "move", "m" -> makeMove(state);
+                case "resign", "r" -> resignGame(state);
+                case "highlight", "hm" -> highlightMoves(state);
+                default -> System.out.println("Command not recognized. Type \"help\" for list of commands.");
+            }
+        } else if (state.loggedIn) {
             switch (responseParts[0]) {
                 case "help", "h" -> System.out.print(HELP_LOGGED_IN_MESSAGE);
                 case "logout", "l" -> logout(state);
@@ -229,6 +242,7 @@ public class ChessClient {
             int serverID = state.gameIDs.get(gameID);
             serverFacade.joinGame(serverID, color, state.authToken);
             System.out.println(String.format("Play SUCCESS: Joined game as %s", color));
+            state.inGame = true;
             // DEMO GAME
             ChessBoard board = new ChessBoard();
             board.resetBoard();
@@ -288,4 +302,14 @@ public class ChessClient {
             System.out.println(errorMessage);
         }
     }
+
+    private void redrawBoard(ClientState state) {}
+
+    private void leaveGame(ClientState state) {}
+
+    private void makeMove(String[] responseParts, ClientState state) {}
+
+    private void resignGame(ClientState state) {}
+
+    private void highlightMoves(ClientState state) {}
 }
