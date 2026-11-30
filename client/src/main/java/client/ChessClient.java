@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessBoard;
+import chess.ChessGame;
 import model.*;
 import ui.DrawChessBoard;
 
@@ -15,6 +16,8 @@ class ClientState {
     Map<Integer, Integer> gameIDs = new HashMap<>();
     int idCount = 1;
     boolean inGame = false;
+    ChessGame game;
+
 }
 
 public class ChessClient {
@@ -35,6 +38,15 @@ public class ChessClient {
             observe <ID> -- spectate a game
             logout -- sign out of current user
             quit -- signs out and exits the application
+            """;
+
+    private static final String HELP_IN_GAME_MESSAGE = """
+            Available commands:
+            draw -- redraws the current game board
+            leave -- exit the game
+            move <start> <end> -- attempt to move the piece at start to the end
+            resign -- forfeit the game
+            highlight <position> --  highlight all possible moves for a given piece
             """;
 
     private final String url;
@@ -68,10 +80,10 @@ public class ChessClient {
         String[] responseParts = response.trim().split("\\s+");
         if (state.inGame) {
             switch (responseParts[0]) {
-                case "help", "h" -> System.out.print(HELP_LOGGED_IN_MESSAGE); //update in game message
+                case "help", "h" -> System.out.print(HELP_IN_GAME_MESSAGE);
                 case "draw", "d" -> redrawBoard(state);
                 case "leave", "l" -> leaveGame(state);
-                case "move", "m" -> makeMove(state);
+                case "move", "m" -> makeMove(responseParts, state);
                 case "resign", "r" -> resignGame(state);
                 case "highlight", "hm" -> highlightMoves(state);
                 default -> System.out.println("Command not recognized. Type \"help\" for list of commands.");
@@ -311,5 +323,7 @@ public class ChessClient {
 
     private void resignGame(ClientState state) {}
 
-    private void highlightMoves(ClientState state) {}
+    private void highlightMoves(ClientState state) {
+
+    }
 }
