@@ -2,10 +2,9 @@ package ui;
 
 
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
+
+import java.util.Collection;
 
 class UITile {
     private final String character;
@@ -45,7 +44,23 @@ class UITile {
         }
         this.textColor = EscapeSequences.SET_TEXT_COLOR_BLACK;
         this.bgColor = EscapeSequences.SET_BG_COLOR + "187m"; //beige
+    }
 
+    //cool awesome generic constructor
+    UITile(String character, String bgColor, String textColor) {
+        this.character = character;
+        this.bgColor = bgColor;
+        this.textColor = textColor;
+    }
+
+    UITile highlighted() {
+        if (bgColor.equals(EscapeSequences.SET_BG_COLOR_LIGHT_GREY)) {
+            return new UITile(character, EscapeSequences.SET_BG_COLOR_WELL_HYDRATED_PISS_YELLOW, textColor);
+        }
+        if (bgColor.equals(EscapeSequences.SET_BG_COLOR_DARK_GREY)) {
+            return new UITile(character, EscapeSequences.SET_BG_COLOR_YELLOW, textColor);
+        }
+        return this;
     }
 
     String displayTile() {
@@ -55,8 +70,11 @@ class UITile {
 
 public class DrawChessBoard {
 
-    public void printChessBoard(ChessBoard chessBoard, boolean isBlack) {
-        UITile[][] board = buildBoard(chessBoard);
+    public void printChessBoard(ChessGame game, boolean isBlack, ChessPosition highlightPosition) {
+        UITile[][] board = buildBoard(game.getBoard());
+        if (highlightPosition != null) {
+            board = highlightMoves(board, game, highlightPosition);
+        }
         if (isBlack) {
             for (int i = 0; i < 10; i++) {
                 for (int j = 9; j >= 0; j--) {
@@ -119,5 +137,14 @@ public class DrawChessBoard {
 
             }
         }
+    }
+
+    UITile[][] highlightMoves(UITile[][] tiles, ChessGame game, ChessPosition position) {
+        Collection<ChessMove> moves = game.validMoves(position);
+        for (ChessMove move: moves) {
+            ChessPosition dest = move.getEndPosition();
+            tiles[dest.getRow()][dest.getColumn()] = tiles[dest.getRow()][dest.getColumn()].highlighted();
+        }
+        return tiles;
     }
 }

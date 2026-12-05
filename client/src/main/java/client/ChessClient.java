@@ -85,7 +85,7 @@ public class ChessClient {
                 case "leave", "l" -> leaveGame(state);
                 case "move", "m" -> makeMove(responseParts, state);
                 case "resign", "r" -> resignGame(state);
-                case "highlight", "hm" -> highlightMoves(state);
+                case "highlight", "hm" -> highlightMoves(responseParts, state);
                 default -> System.out.println("Command not recognized. Type \"help\" for list of commands.");
             }
         } else if (state.loggedIn) {
@@ -323,7 +323,7 @@ public class ChessClient {
 
     private void resignGame(ClientState state) {}
 
-    private void highlightMoves(ClientState state) {
+    private void highlightMoves(String[] responseParts, ClientState state) {
 
     }
 }
