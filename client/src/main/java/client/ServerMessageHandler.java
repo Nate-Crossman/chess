@@ -1,5 +1,5 @@
 package client;
 
 public interface ServerMessageHandler {
-    void handleServerMessage(String json);
+    void handleServerMessage(ClientState state, String json);
 }
