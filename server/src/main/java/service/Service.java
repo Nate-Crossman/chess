@@ -89,4 +89,23 @@ public class Service {
             throw new DataAccessException("Error: bad request");
         }
     }
+
+    //Websocket functions that I guess these other things can use too if they wanted
+    public String getUsername(String authToken) throws DataAccessException {
+        if (!dataAccess.hasAuthToken(authToken)) {
+            throw new DataAccessException("Error: unauthorized");
+        }
+        return dataAccess.getUsername(authToken);
+    }
+
+    public GameData getGame(String authToken, int gameID) throws DataAccessException {
+        if (!dataAccess.hasAuthToken(authToken)) {
+            throw new DataAccessException("Error: unauthorized");
+        }
+        GameData game = dataAccess.getGame(String.format("%04d", gameID));
+        if (game == null) {
+            throw new DataAccessException("Error: bad request");
+        }
+        return game;
+    }
 }
