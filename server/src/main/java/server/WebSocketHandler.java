@@ -1,6 +1,7 @@
 package server;
 
 import com.google.gson.Gson;
+import dataaccess.DataAccessException;
 import io.javalin.websocket.WsCloseContext;
 import io.javalin.websocket.WsContext;
 import io.javalin.websocket.WsMessageContext;
@@ -14,7 +15,7 @@ import websocket.messages.NotificationMessage;
 public class WebSocketHandler {
 
     private final Service service;
-    private final ConnectionManager connections = new ConnectionManager();
+    private final ConnectionManager connectionManager = new ConnectionManager();
     private final Gson gson = new Gson();
 
     public WebSocketHandler(Service service) {
@@ -36,11 +37,34 @@ public class WebSocketHandler {
     }
 
     public void onClose(WsCloseContext ctx) {
-        connections.remove(ctx);
+        connectionManager.remove(ctx);
     }
 
-    private void connect(WsContext ctx, UserGameCommand command) {
-
+    private void connect(WsContext ctx, UserGameCommand command) throws DataAccessException {
+        if (command.getGameID() == null) {
+            throw new DataAccessException("bad request");
+        }
+        String authToken = command.getAuthToken();
+        int gameID = command.getGameID();
+        String username = service.getUsername(authToken);
+        GameData gameData = service.getGame(authToken, gameID);
+        connectionManager.add(gameID, ctx); //let the connection Manager know we are connected
+        ctx.send(gson.toJson(new LoadGameMessage(gameData.game()))); //tells us to load the new board
+        String color;
+        if (username.equals(gameData.whiteUsername())) {
+            color = "white";
+        } else if (username.equals(gameData.blackUsername())) {
+            color = "black";
+        } else {
+            color = null;
+        }
+        String text;
+        if (color == null) {
+            text = username + " is observing the game";
+        } else {
+            text = username + " joined the game as " + color;
+        }
+        connectionManager.broadcast(gameID, ctx, gson.toJson(new NotificationMessage(text)));
     }
 
     private void makeMove(WsContext ctx, UserGameCommand command) {
