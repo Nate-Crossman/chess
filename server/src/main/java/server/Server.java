@@ -15,10 +15,12 @@ public class Server {
 
     private final Javalin javalin;
     private Service service;
+    private WebSocketHandler wsHandler;
 
     public Server() {
         try {
             this.service = new Service(new MySQLDataAccess());
+            this.wsHandler = new WebSocketHandler(service);
         } catch (DataAccessException e) {
             throw new RuntimeException(e);
 //            this.service = new Service(new MemoryDataAccess());
@@ -32,6 +34,10 @@ public class Server {
                 .post("/game", this::createGame)
                 .get("/game", this::listGames)
                 .put("/game", this::joinGame)
+                .ws("/ws", ws -> {
+                    ws.onMessage(wsHandler::onMessage);
+                    ws.onClose(wsHandler::onClose);
+                })
                 .exception(Exception.class, this::exceptionHandler);
 
 
