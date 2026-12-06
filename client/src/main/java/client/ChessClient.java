@@ -16,11 +16,12 @@ class ClientState {
     Map<Integer, Integer> gameIDs = new HashMap<>();
     int idCount = 1;
     boolean inGame = false;
+    boolean isBlack = false;
     ChessGame game;
 
 }
 
-public class ChessClient {
+public class ChessClient implements ServerMessageHandler {
 
     private static final String HELP_LOGGED_OUT_MESSAGE = """
             Available commands:
@@ -253,6 +254,8 @@ public class ChessClient {
             }
             int serverID = state.gameIDs.get(gameID);
             serverFacade.joinGame(serverID, color, state.authToken);
+            state.isBlack = color.equals("BLACK");
+            ws = new WebSocketFacade(url,);
             System.out.println(String.format("Play SUCCESS: Joined game as %s", color));
             state.inGame = true;
             // DEMO GAME
@@ -324,6 +327,11 @@ public class ChessClient {
     private void resignGame(ClientState state) {}
 
     private void highlightMoves(String[] responseParts, ClientState state) {
+
+    }
+
+    @Override
+    public void handleServerMessage(String json) {
 
     }
 }
