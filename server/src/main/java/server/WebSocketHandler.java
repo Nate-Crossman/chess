@@ -124,7 +124,8 @@ public class WebSocketHandler {
         String username = service.getUsername(command.getAuthToken());
         service.leaveGame(command.getAuthToken(), gameID);
         connectionManager.remove(ctx);
-        connectionManager.broadcast(gameID, null, gson.toJson(new NotificationMessage(username + " left the game")));
+        connectionManager.broadcast(gameID, null,
+                gson.toJson(new NotificationMessage(username + " left the game")));
     }
 
     private void resign(WsContext ctx, UserGameCommand command) {

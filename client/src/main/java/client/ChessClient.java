@@ -319,7 +319,23 @@ public class ChessClient implements ServerMessageHandler {
         drawChessBoard.printChessBoard(state.game, state.isBlack, null);
     }
 
-    private void leaveGame(ClientState state) {}
+    private void leaveGame(ClientState state) {
+        boolean serverNotified = true;
+        try {
+            if (ws != null) {
+                ws.leave(state.authToken, state.currentID);
+            }
+        } catch (ServerException e) {
+            serverNotified = false;
+        }
+        ws = null;
+        state.game = null;
+        state.inGame = false;
+        System.out.println("Leave SUCCESS: You left the game.");
+        if (!serverNotified) {
+            System.out.println("The server couldn't be reached, you may still appear in the game.");
+        }
+    }
 
     private void makeMove(String[] responseParts, ClientState state) {
         if (responseParts.length < 3 || responseParts.length > 4) {
