@@ -16,5 +16,5 @@ public class ClientState {
     volatile boolean inGame = false;
     volatile boolean isBlack = false;
     volatile ChessGame game;
-
+    volatile int currentID;
 }

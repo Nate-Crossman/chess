@@ -256,6 +256,7 @@ public class ChessClient implements ServerMessageHandler {
             ws = new WebSocketFacade(url, this::handleServerMessage, state);
             ws.connect(state.authToken, serverID);
             state.inGame = true;
+            state.currentID = serverID;
 
         } catch (NumberFormatException e) {
             System.out.println("Play FAILED: Make sure <gameID> is a number!");
