@@ -151,4 +151,22 @@ public class Service {
         }
         dataAccess.updateGame(String.format("%04d", gameID), updatedGame);
     }
+
+    public void resignGame(String authToken, int gameID) throws DataAccessException {
+        String username = getUsername(authToken);
+        GameData gameData = getGame(authToken, gameID);
+        boolean isWhite = username.equals(gameData.whiteUsername());
+        boolean isBlack = username.equals(gameData.blackUsername());
+        if (!isWhite && !isBlack) {
+            throw new DataAccessException("Error: observers can't resign");
+        }
+        ChessGame game = gameData.game();
+        if (game.isGameOver()) {
+            throw new DataAccessException("Error: the game is over");
+        }
+        game.setGameOver(true);
+        GameData updatedGame = new GameData(gameData.gameID(), gameData.whiteUsername(),
+                gameData.blackUsername(), gameData.gameName(), game);
+        dataAccess.updateGame(String.format("%04d", gameID), updatedGame);
+    }
 }

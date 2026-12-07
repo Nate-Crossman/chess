@@ -14,6 +14,7 @@ public class ChessGame {
 
     boolean isWhiteTurn;
     ChessBoard board;
+    boolean gameOver;
 
     public ChessGame() {
         isWhiteTurn = true;
@@ -46,6 +47,14 @@ public class ChessGame {
     public enum TeamColor {
         WHITE,
         BLACK
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public void setGameOver(boolean gameOver) {
+        this.gameOver = gameOver;
     }
 
     public Collection<ChessMove> getTheoreticalMoves(ChessBoard board, TeamColor color) {
