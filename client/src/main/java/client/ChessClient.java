@@ -46,6 +46,7 @@ public class ChessClient implements ServerMessageHandler {
     private final DrawChessBoard drawChessBoard;
     private final Gson gson = new Gson();
     private WebSocketFacade ws;
+    private final Scanner input = new Scanner(System.in);
 
     public ChessClient(String url) {
         this.url = url;
@@ -54,7 +55,6 @@ public class ChessClient implements ServerMessageHandler {
     }
 
     public void run() {
-        Scanner input = new Scanner(System.in);
         ClientState state = new ClientState();
         while (state.running) {
             printPrompt(state);
@@ -420,7 +420,23 @@ public class ChessClient implements ServerMessageHandler {
         };
     }
 
-    private void resignGame(ClientState state) {}
+    private void resignGame(ClientState state) {
+        if (ws == null) {
+            System.out.println("Resign FAILED: you aren't connected to a game.");
+            return;
+        }
+        System.out.print("Are you sure you want to resign? This forfeits the game. (yes/no) > ");
+        String answer = input.nextLine().trim().toLowerCase();
+        if (!answer.equals("yes") && !answer.equals("y")) {
+            System.out.println("Resign cancelled.");
+            return;
+        }
+        try {
+            ws.resign(state.authToken, state.currentID);
+        } catch (ServerException e) {
+            System.out.println("Resign FAILED: something went wrong with the server! Try again!");
+        }
+    }
 
     private void highlightMoves(String[] responseParts, ClientState state) {
         if (responseParts.length != 2) {
