@@ -75,6 +75,7 @@ public class DrawChessBoard {
         if (highlightPosition != null) {
             board = highlightMoves(board, game, highlightPosition);
         }
+        System.out.println();
         if (isBlack) {
             for (int i = 0; i < 10; i++) {
                 for (int j = 9; j >= 0; j--) {

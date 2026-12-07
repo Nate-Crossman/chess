@@ -5,7 +5,9 @@ import chess.ChessGame;
 import com.google.gson.Gson;
 import model.*;
 import ui.DrawChessBoard;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
 import java.util.*;
@@ -56,17 +58,21 @@ public class ChessClient implements ServerMessageHandler {
         Scanner input = new Scanner(System.in);
         ClientState state = new ClientState();
         while (state.running) {
-            if (state.inGame) {
-                System.out.print("[IN GAME] >");
-            } else if (state.loggedIn) {
-                System.out.print("[LOGGED IN] > ");
-            } else {
-                System.out.print("[LOGGED OUT] > ");
-            }
+            printPrompt(state);
             String response = input.nextLine();
             handle(response, state);
         }
         System.out.print("You quit the program. Yippee!");
+    }
+
+    private void printPrompt(ClientState state) {
+        if (state.inGame) {
+            System.out.print("[IN GAME] > ");
+        } else if (state.loggedIn) {
+            System.out.print("[LOGGED IN] > ");
+        } else {
+            System.out.print("[LOGGED OUT] > ");
+        }
     }
 
     private void handle(String response, ClientState state) {
@@ -325,6 +331,19 @@ public class ChessClient implements ServerMessageHandler {
 
     private void loadGame(ClientState state, LoadGameMessage message) {
         state.game = message.getGame();
+        drawChessBoard.printChessBoard(state.game, state.isBlack, null);
+        printPrompt(state);
+    }
+
+    private void notification(ClientState state, NotificationMessage notification) {
+        System.out.println("\n" + notification.getMessage());
+        printPrompt(state);
+    }
+
+    //FOR NOW JUST PRINT THE MESSAGE MAKE IT PRETTY LATER
+    private void error(ClientState state, ErrorMessage errorMessage) {
+        System.out.println("\n" + errorMessage.getErrorMessage());
+        printPrompt(state);
     }
 
     @Override
@@ -332,7 +351,9 @@ public class ChessClient implements ServerMessageHandler {
         ServerMessage base = gson.fromJson(json, ServerMessage.class);
         switch (base.getServerMessageType()) {
             case LOAD_GAME -> loadGame(state, gson.fromJson(json, LoadGameMessage.class));
-            default -> System.out.println(json);          // ERROR and NOTIFICATION come later
+            case NOTIFICATION -> notification(state, gson.fromJson(json, NotificationMessage.class));
+            case ERROR -> error(state, gson.fromJson(json, ErrorMessage.class));
+            default -> System.out.println(json);
         }
     }
 }
