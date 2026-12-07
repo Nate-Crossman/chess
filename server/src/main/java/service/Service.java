@@ -117,6 +117,9 @@ public class Service {
         GameData gameData = getGame(authToken, gameID);
         ChessGame game = gameData.game();
         ChessGame.TeamColor playerColor;
+        if (game.isGameOver()) {
+            throw new DataAccessException("Error: the game is over");
+        }
         if (username.equals(gameData.whiteUsername())) {
             playerColor = ChessGame.TeamColor.WHITE;
         } else if (username.equals(gameData.blackUsername())) {
@@ -129,6 +132,10 @@ public class Service {
         }
         try {
             game.makeMove(move);
+            ChessGame.TeamColor next = game.getTeamTurn();
+            if (game.isInCheckmate(next) || game.isInStalemate(next)) {
+                game.setGameOver(true);
+            }
         } catch (InvalidMoveException e) {
             throw new DataAccessException("Error: invalid move");
         }
