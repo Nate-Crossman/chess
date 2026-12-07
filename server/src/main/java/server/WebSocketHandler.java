@@ -116,8 +116,15 @@ public class WebSocketHandler {
         return "" + file + position.getRow();
     }
 
-    private void leave(WsContext ctx, UserGameCommand command) {
-
+    private void leave(WsContext ctx, UserGameCommand command) throws DataAccessException {
+        if (command.getGameID() == null) {
+            throw new DataAccessException("Error: bad request");
+        }
+        int gameID = command.getGameID();
+        String username = service.getUsername(command.getAuthToken());
+        service.leaveGame(command.getAuthToken(), gameID);
+        connectionManager.remove(ctx);
+        connectionManager.broadcast(gameID, null, gson.toJson(new NotificationMessage(username + " left the game")));
     }
 
     private void resign(WsContext ctx, UserGameCommand command) {

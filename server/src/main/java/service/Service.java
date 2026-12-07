@@ -137,4 +137,18 @@ public class Service {
         dataAccess.updateGame(String.format("%04d", gameID), updatedGame);
         return updatedGame;
     }
+
+    public void leaveGame(String authToken, int gameID) throws DataAccessException {
+        String username = getUsername(authToken);
+        GameData game = getGame(authToken, gameID);
+        GameData updatedGame;
+        if (username.equals(game.whiteUsername())) {
+            updatedGame = new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game());
+        } else if (username.equals(game.blackUsername())) {
+            updatedGame = new GameData(game.gameID(), game.whiteUsername(), null, game.gameName(), game.game());
+        } else {
+            return;
+        }
+        dataAccess.updateGame(String.format("%04d", gameID), updatedGame);
+    }
 }
