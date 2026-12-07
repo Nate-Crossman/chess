@@ -348,6 +348,7 @@ public class ChessClient implements ServerMessageHandler {
 
     @Override
     public void handleServerMessage(ClientState state, String json) {
+//        System.out.println("DEBUG" + json);
         ServerMessage base = gson.fromJson(json, ServerMessage.class);
         switch (base.getServerMessageType()) {
             case LOAD_GAME -> loadGame(state, gson.fromJson(json, LoadGameMessage.class));

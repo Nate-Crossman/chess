@@ -32,8 +32,8 @@ class ConnectionManager {
             }
             try {
                 connection.send(json);
-            } catch (RuntimeException ignored) {
-                // that client probably disconnected; onClose will clean it up
+            } catch (RuntimeException e) {
+                System.out.println("broadcast send failed: " + e.getMessage());
             }
         }
     }
