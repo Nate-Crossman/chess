@@ -1,5 +1,8 @@
 package server;
 
+import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.WsCloseContext;
@@ -7,6 +10,7 @@ import io.javalin.websocket.WsContext;
 import io.javalin.websocket.WsMessageContext;
 import model.GameData;
 import service.Service;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
@@ -67,8 +71,49 @@ public class WebSocketHandler {
         connectionManager.broadcast(gameID, ctx, gson.toJson(new NotificationMessage(text)));
     }
 
-    private void makeMove(WsContext ctx, UserGameCommand command) {
+    private void makeMove(WsMessageContext ctx, UserGameCommand command) throws DataAccessException {
+        if (command.getGameID() == null) {
+            throw new DataAccessException("Error: bad request");
+        }
+        MakeMoveCommand moveCommand = gson.fromJson(ctx.message(), MakeMoveCommand.class);
+        ChessMove move = moveCommand.getMove();
+        if (move == null) {
+            throw new DataAccessException("Error: bad request");
+        }
+        int gameID = command.getGameID();
+        String username = service.getUsername(command.getAuthToken());
+        GameData updated = service.makeMove(command.getAuthToken(), gameID, move);   // validates and saves
+        ChessGame game = updated.game();
+        //update board
+        connectionManager.broadcast(gameID, null, gson.toJson(new LoadGameMessage(game)));
+        //announce move
+        String moveText = username + " moved " + describe(move.getStartPosition())
+                + " to " + describe(move.getEndPosition());
+        connectionManager.broadcast(gameID, ctx, gson.toJson(new NotificationMessage(moveText)));
+        //mate messages
+        ChessGame.TeamColor next = game.getTeamTurn();
+        String nextName;
+        if (next == ChessGame.TeamColor.WHITE) {
+            nextName = updated.whiteUsername();
+        } else {
+            nextName = updated.blackUsername();
+        }
+        String status = null;
+        if (game.isInCheckmate(next)) {
+            status = nextName + " is in checkmate";
+        } else if (game.isInStalemate(next)) {
+            status = "The game is in stalemate";
+        } else if (game.isInCheck(next)) {
+            status = nextName + " is in check";
+        }
+        if (status != null) {
+            connectionManager.broadcast(gameID, null, gson.toJson(new NotificationMessage(status)));
+        }
+    }
 
+    private String describe(ChessPosition position) {
+        char file = (char) ('a' + position.getColumn() - 1);
+        return "" + file + position.getRow();
     }
 
     private void leave(WsContext ctx, UserGameCommand command) {
