@@ -13,8 +13,8 @@ public class ClientState {
     String authToken;
     Map<Integer, Integer> gameIDs = new HashMap<>();
     int idCount = 1;
-    boolean inGame = false;
-    boolean isBlack = false;
-    ChessGame game;
+    volatile boolean inGame = false;
+    volatile boolean isBlack = false;
+    volatile ChessGame game;
 
 }

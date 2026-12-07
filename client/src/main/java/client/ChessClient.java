@@ -2,24 +2,14 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import com.google.gson.Gson;
 import model.*;
 import ui.DrawChessBoard;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.ServerMessage;
 
 import java.util.*;
 
-//wow this is a really stupid way to do this but if it aint broke dont fix it, eh?
-class ClientState {
-//    Default states on bootup
-    boolean running = true;
-    boolean loggedIn = false;
-    String authToken;
-    Map<Integer, Integer> gameIDs = new HashMap<>();
-    int idCount = 1;
-    boolean inGame = false;
-    boolean isBlack = false;
-    ChessGame game;
-
-}
 
 public class ChessClient implements ServerMessageHandler {
 
@@ -53,6 +43,8 @@ public class ChessClient implements ServerMessageHandler {
     private final String url;
     private final ServerFacade serverFacade;
     private final DrawChessBoard drawChessBoard;
+    private final Gson gson = new Gson();
+    private WebSocketFacade ws;
 
     public ChessClient(String url) {
         this.url = url;
@@ -255,18 +247,17 @@ public class ChessClient implements ServerMessageHandler {
             int serverID = state.gameIDs.get(gameID);
             serverFacade.joinGame(serverID, color, state.authToken);
             state.isBlack = color.equals("BLACK");
-            ws = new WebSocketFacade(url,);
-            System.out.println(String.format("Play SUCCESS: Joined game as %s", color));
+            //websocket stuff
+            ws = new WebSocketFacade(url, this::handleServerMessage, state);
+            ws.connect(state.authToken, serverID);
             state.inGame = true;
-            // DEMO GAME
-            ChessBoard board = new ChessBoard();
-            board.resetBoard();
-            drawChessBoard.printChessBoard(board, (color.equals("BLACK")));
-            // DEMO GAME
+
         } catch (NumberFormatException e) {
             System.out.println("Play FAILED: Make sure <gameID> is a number!");
             return;
         } catch (ServerException e) {
+            state.inGame = false;
+            ws = null;
             String errorMessage = "Play FAILED";
             switch (e.statusCode) {
                 case 400 -> errorMessage += ": Bad Request";
@@ -301,7 +292,7 @@ public class ChessClient implements ServerMessageHandler {
             //DEMO GAME FOR OBSERVE
             ChessBoard board = new ChessBoard();
             board.resetBoard();
-            drawChessBoard.printChessBoard(board, false);
+//            drawChessBoard.printChessBoard(board, false);
             //DEMO GAME FOR OBSERVE
 
         } catch (NumberFormatException e) {
@@ -318,7 +309,9 @@ public class ChessClient implements ServerMessageHandler {
         }
     }
 
-    private void redrawBoard(ClientState state) {}
+    private void redrawBoard(ClientState state) {
+        drawChessBoard.printChessBoard(state.game, state.isBlack, null);
+    }
 
     private void leaveGame(ClientState state) {}
 
@@ -330,8 +323,16 @@ public class ChessClient implements ServerMessageHandler {
 
     }
 
-    @Override
-    public void handleServerMessage(String json) {
+    private void loadGame(ClientState state, LoadGameMessage message) {
+        state.game = message.getGame();
+    }
 
+    @Override
+    public void handleServerMessage(ClientState state, String json) {
+        ServerMessage base = gson.fromJson(json, ServerMessage.class);
+        switch (base.getServerMessageType()) {
+            case LOAD_GAME -> loadGame(state, gson.fromJson(json, LoadGameMessage.class));
+            default -> System.out.println(json);          // ERROR and NOTIFICATION come later
+        }
     }
 }
