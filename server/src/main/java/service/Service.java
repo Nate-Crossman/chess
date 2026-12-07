@@ -1,5 +1,8 @@
 package service;
 
+import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.AuthData;
@@ -107,5 +110,31 @@ public class Service {
             throw new DataAccessException("Error: bad request");
         }
         return game;
+    }
+
+    public GameData makeMove(String authToken, int gameID, ChessMove move) throws DataAccessException {
+        String username = getUsername(authToken);
+        GameData gameData = getGame(authToken, gameID);
+        ChessGame game = gameData.game();
+        ChessGame.TeamColor playerColor;
+        if (username.equals(gameData.whiteUsername())) {
+            playerColor = ChessGame.TeamColor.WHITE;
+        } else if (username.equals(gameData.blackUsername())) {
+            playerColor = ChessGame.TeamColor.BLACK;
+        } else {
+            throw new DataAccessException("Error: observers can't make moves");
+        }
+        if (game.getTeamTurn() != playerColor) {
+            throw new DataAccessException("Error: it's not your turn");
+        }
+        try {
+            game.makeMove(move);
+        } catch (InvalidMoveException e) {
+            throw new DataAccessException("Error: invalid move");
+        }
+        GameData updatedGame = new GameData(gameData.gameID(), gameData.whiteUsername(),
+                gameData.blackUsername(), gameData.gameName(), game);
+        dataAccess.updateGame(String.format("%04d", gameID), updatedGame);
+        return updatedGame;
     }
 }
