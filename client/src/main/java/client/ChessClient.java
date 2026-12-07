@@ -1,8 +1,6 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPosition;
+import chess.*;
 import com.google.gson.Gson;
 import model.*;
 import ui.DrawChessBoard;
@@ -322,7 +320,84 @@ public class ChessClient implements ServerMessageHandler {
 
     private void leaveGame(ClientState state) {}
 
-    private void makeMove(String[] responseParts, ClientState state) {}
+    private void makeMove(String[] responseParts, ClientState state) {
+        if (responseParts.length < 3 || responseParts.length > 4) {
+            System.out.println("Move requires 2 arguments: <start> <end>, like \"move e2 e4\"." +
+                    "\nWhen promoting a pawn, add the piece as a third argument: [Q|R|B|N].");
+            return;
+        }
+        ChessGame game = state.game;
+        if (game == null) {
+            System.out.println("Move FAILED: the game hasn't loaded yet. Try again in a moment.");
+            return;
+        }
+        ChessPosition start = parsePosition(responseParts[1]);
+        if (start == null) {
+            return;
+        }
+        ChessPosition end = parsePosition(responseParts[2]);
+        if (end == null) {
+            return;
+        }
+        ChessGame.TeamColor myColor;
+        if (state.isBlack) {
+            myColor = ChessGame.TeamColor.BLACK;
+        } else {
+            myColor = ChessGame.TeamColor.WHITE;
+        }
+        if (game.getTeamTurn() != myColor) {
+            System.out.println("Please wait for the other player to make a move.");
+            return;
+        }
+        ChessPiece piece = game.getBoard().getPiece(start);
+        if (piece == null) {
+            System.out.println("Move FAILED: there is no piece at " + responseParts[1] + ".");
+            return;
+        }
+        if (piece.getTeamColor() != myColor) {
+            System.out.println("Move FAILED: the piece at " + responseParts[1] + " isn't yours.");
+            return;
+        }
+        ChessPiece.PieceType promotion = null;
+        int lastRow;
+        if (myColor == ChessGame.TeamColor.WHITE) {
+            lastRow = 8;
+        } else {
+            lastRow = 1;
+        }
+        if (piece.getPieceType() == ChessPiece.PieceType.PAWN && end.getRow() == lastRow) {
+            if (responseParts.length != 4) {
+                System.out.println("Move FAILED: that move promotes your pawn. Add the piece you want, " +
+                        "like \"move " + responseParts[1] + " " + responseParts[2] + " Q\" (Q, R, B, or N).");
+                return;
+            }
+            promotion = parsePromotion(responseParts[3]);
+            if (promotion == null) {
+                System.out.println("Move FAILED: promotion piece must be Q, R, B, or N.");
+                return;
+            }
+        }
+        ChessMove move = new ChessMove(start, end, promotion);
+        Collection<ChessMove> validMoves = game.validMoves(start);
+        if (validMoves == null || !validMoves.contains(move)) {
+            System.out.println("Move FAILED: " + responseParts[1] + " to " + responseParts[2] +
+                    " is not a legal move. Try \"highlight " + responseParts[1] +
+                    "\" to see where that piece can go.");
+            return;
+        }
+        //Websocket Stuff
+
+    }
+
+    private ChessPiece.PieceType parsePromotion(String input) {
+        return switch (input.toUpperCase()) {
+            case "Q" -> ChessPiece.PieceType.QUEEN;
+            case "R" -> ChessPiece.PieceType.ROOK;
+            case "B" -> ChessPiece.PieceType.BISHOP;
+            case "N" -> ChessPiece.PieceType.KNIGHT;
+            default -> null;
+        };
+    }
 
     private void resignGame(ClientState state) {}
 
