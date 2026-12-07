@@ -387,7 +387,11 @@ public class ChessClient implements ServerMessageHandler {
             return;
         }
         //Websocket Stuff
-
+        try {
+            ws.makeMove(state.authToken, state.currentID, move);
+        } catch (ServerException e) { //potentially catch helpful messages and display them later
+            System.out.println("Move FAILED: Something went wrong!");
+        }
     }
 
     private ChessPiece.PieceType parsePromotion(String input) {

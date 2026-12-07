@@ -35,6 +35,7 @@ public class Server {
                 .get("/game", this::listGames)
                 .put("/game", this::joinGame)
                 .ws("/ws", ws -> {
+                    ws.onConnect(ctx -> ctx.enableAutomaticPings());
                     ws.onMessage(wsHandler::onMessage);
                     ws.onClose(wsHandler::onClose);
                 })

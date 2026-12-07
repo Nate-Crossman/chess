@@ -1,7 +1,9 @@
 package client;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 
 import java.io.IOException;
@@ -30,6 +32,10 @@ public class WebSocketFacade extends Endpoint {
 
     public void connect(String authToken, int gameID) throws ServerException {
         send(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
+    }
+
+    public void makeMove(String authToken, int gameID, ChessMove move) throws ServerException {
+        send(new MakeMoveCommand(authToken, gameID, move));
     }
 
     private void send(UserGameCommand command) throws ServerException {
