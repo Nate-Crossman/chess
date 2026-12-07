@@ -63,6 +63,10 @@ class UITile {
         return this;
     }
 
+    UITile highlightStart() {
+        return new UITile(character, EscapeSequences.SET_BG_COLOR_MAGENTA, textColor);
+    }
+
     String displayTile() {
         return bgColor + textColor + character + EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR;
     }
@@ -146,6 +150,8 @@ public class DrawChessBoard {
             ChessPosition dest = move.getEndPosition();
             tiles[dest.getRow()][dest.getColumn()] = tiles[dest.getRow()][dest.getColumn()].highlighted();
         }
+        tiles[position.getRow()][position.getColumn()] =
+                tiles[position.getRow()][position.getColumn()].highlightStart();
         return tiles;
     }
 }

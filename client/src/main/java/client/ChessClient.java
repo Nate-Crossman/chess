@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import model.*;
 import ui.DrawChessBoard;
@@ -326,7 +327,34 @@ public class ChessClient implements ServerMessageHandler {
     private void resignGame(ClientState state) {}
 
     private void highlightMoves(String[] responseParts, ClientState state) {
+        if (responseParts.length != 2) {
+            System.out.println("Highlight requires 1 argument: <chess position>");
+            return;
+        }
+        String posString = responseParts[1];
+        ChessPosition pos = parsePosition(posString);
+        if (pos == null) {
+            return;
+        }
+        drawChessBoard.printChessBoard(state.game, state.isBlack, pos);
+    }
 
+    private ChessPosition parsePosition(String input) {
+        String errorMessage = "\"" + input + "\" is not a valid position. "
+                + "Use a letter a-h followed by a number 1-8, like e2.";
+        if (input == null || input.length() != 2) {
+            System.out.println(errorMessage);
+            return null;
+        }
+        char file = Character.toLowerCase(input.charAt(0));
+        char rank = input.charAt(1);
+        if (file < 'a' || file > 'h' || rank < '1' || rank > '8') {
+            System.out.println(errorMessage);
+            return null;
+        }
+        int row = rank - '0';
+        int col = file - 'a' + 1;
+        return new ChessPosition(row, col);
     }
 
     private void loadGame(ClientState state, LoadGameMessage message) {
