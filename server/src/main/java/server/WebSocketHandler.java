@@ -82,7 +82,7 @@ public class WebSocketHandler {
         }
         int gameID = command.getGameID();
         String username = service.getUsername(command.getAuthToken());
-        GameData updated = service.makeMove(command.getAuthToken(), gameID, move);   // validates and saves
+        GameData updated = service.makeMove(command.getAuthToken(), gameID, move);
         ChessGame game = updated.game();
         //update board
         connectionManager.broadcast(gameID, null, gson.toJson(new LoadGameMessage(game)));

@@ -256,6 +256,7 @@ public class ChessClient implements ServerMessageHandler {
             ws = new WebSocketFacade(url, this::handleServerMessage, state);
             ws.connect(state.authToken, serverID);
             state.inGame = true;
+            state.isObserver = false;
             state.currentID = serverID;
 
         } catch (NumberFormatException e) {
@@ -293,14 +294,12 @@ public class ChessClient implements ServerMessageHandler {
                 return;
             }
             int serverID = state.gameIDs.get(gameID);
-            //game = serverFacade.getGame(serverID, authToken)
-
-            //DEMO GAME FOR OBSERVE
-            ChessBoard board = new ChessBoard();
-            board.resetBoard();
-//            drawChessBoard.printChessBoard(board, false);
-            //DEMO GAME FOR OBSERVE
-
+            state.isBlack = false;
+            state.isObserver = true;
+            state.currentID = serverID;
+            state.inGame = true;
+            ws = new WebSocketFacade(url, this::handleServerMessage, state);
+            ws.connect(state.authToken, serverID);
         } catch (NumberFormatException e) {
             System.out.println("Observe FAILED: Make sure <gameID> is a number!");
             return;
@@ -331,6 +330,7 @@ public class ChessClient implements ServerMessageHandler {
         ws = null;
         state.game = null;
         state.inGame = false;
+        state.isObserver = false;
         System.out.println("Leave SUCCESS: You left the game.");
         if (!serverNotified) {
             System.out.println("The server couldn't be reached, you may still appear in the game.");
@@ -354,6 +354,10 @@ public class ChessClient implements ServerMessageHandler {
         }
         ChessPosition end = parsePosition(responseParts[2]);
         if (end == null) {
+            return;
+        }
+        if (state.isObserver) {
+            System.out.println("Move FAILED: observers can't make moves.");
             return;
         }
         ChessGame.TeamColor myColor;
@@ -425,6 +429,10 @@ public class ChessClient implements ServerMessageHandler {
             System.out.println("Resign FAILED: you aren't connected to a game.");
             return;
         }
+        if (state.isObserver) {
+            System.out.println("Resign FAILED: observers can't resign. Use \"leave\" to stop watching.");
+            return;
+        }
         System.out.print("Are you sure you want to resign? This forfeits the game. (yes/no) > ");
         String answer = input.nextLine().trim().toLowerCase();
         if (!answer.equals("yes") && !answer.equals("y")) {
@@ -482,7 +490,7 @@ public class ChessClient implements ServerMessageHandler {
 
     //FOR NOW JUST PRINT THE MESSAGE MAKE IT PRETTY LATER
     private void error(ClientState state, ErrorMessage errorMessage) {
-        System.out.println("\n" + errorMessage.getErrorMessage());
+        System.out.println("Server Error: Something went wrong!");
         printPrompt(state);
     }
 
