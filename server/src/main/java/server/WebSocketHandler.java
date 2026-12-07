@@ -100,9 +100,9 @@ public class WebSocketHandler {
         }
         String status = null;
         if (game.isInCheckmate(next)) {
-            status = nextName + " is in checkmate";
+            status = nextName + " is in checkmate!\n" + username + "wins!\n" + "GAME OVER" ;
         } else if (game.isInStalemate(next)) {
-            status = "The game is in stalemate";
+            status = "The game is in stalemate\nGAME OVER";
         } else if (game.isInCheck(next)) {
             status = nextName + " is in check";
         }

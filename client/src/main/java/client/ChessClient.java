@@ -37,6 +37,7 @@ public class ChessClient implements ServerMessageHandler {
             draw -- redraws the current game board
             leave -- exit the game
             move <start> <end> -- attempt to move the piece at start to the end
+            move <start> <end> <promotion> -- alternative move syntax for promoting a pawn
             resign -- forfeit the game
             highlight <position> --  highlight all possible moves for a given piece
             """;
@@ -346,6 +347,10 @@ public class ChessClient implements ServerMessageHandler {
         ChessGame game = state.game;
         if (game == null) {
             System.out.println("Move FAILED: the game hasn't loaded yet. Try again in a moment.");
+            return;
+        }
+        if (game.isGameOver()) {
+            System.out.println("The game has ended. No more moves can be made.");
             return;
         }
         ChessPosition start = parsePosition(responseParts[1]);
