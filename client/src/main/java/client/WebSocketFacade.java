@@ -38,6 +38,22 @@ public class WebSocketFacade extends Endpoint {
         send(new MakeMoveCommand(authToken, gameID, move));
     }
 
+    public void leave(String authToken, int gameID) throws ServerException {
+        try {
+            send(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+        } finally {
+            closeConnection();
+        }
+    }
+
+    private void closeConnection() {
+        try {
+            session.close();
+        } catch (IOException e) {
+            //yummy exception just eat it
+        }
+    }
+
     private void send(UserGameCommand command) throws ServerException {
         try {
             session.getBasicRemote().sendText(gson.toJson(command));
