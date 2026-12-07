@@ -128,8 +128,15 @@ public class WebSocketHandler {
                 gson.toJson(new NotificationMessage(username + " left the game")));
     }
 
-    private void resign(WsContext ctx, UserGameCommand command) {
-
+    private void resign(WsContext ctx, UserGameCommand command) throws DataAccessException {
+        if (command.getGameID() == null) {
+            throw new DataAccessException("Error: bad request");
+        }
+        int gameID = command.getGameID();
+        String username = service.getUsername(command.getAuthToken());
+        service.resignGame(command.getAuthToken(), gameID);
+        connectionManager.broadcast(gameID, null,
+                gson.toJson(new NotificationMessage(username + " resigned. The game is over.")));
     }
 
     private void sendError(WsContext ctx, String message) {
