@@ -146,6 +146,9 @@ public class DrawChessBoard {
 
     UITile[][] highlightMoves(UITile[][] tiles, ChessGame game, ChessPosition position) {
         Collection<ChessMove> moves = game.validMoves(position);
+        if (moves == null) {
+            return tiles;
+        }
         for (ChessMove move: moves) {
             ChessPosition dest = move.getEndPosition();
             tiles[dest.getRow()][dest.getColumn()] = tiles[dest.getRow()][dest.getColumn()].highlighted();
